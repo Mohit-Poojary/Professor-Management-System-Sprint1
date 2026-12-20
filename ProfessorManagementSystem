@@ -1,0 +1,254 @@
+
+package com.Dec5;
+
+import java.util.HashMap;
+import java.util.InputMismatchException;
+import java.util.Map;
+import java.util.Scanner;
+
+class ProfessorNotFoundException extends Exception {
+    public ProfessorNotFoundException(String message) {
+        super(message);
+    }
+}
+
+class DuplicateProfessorException extends Exception {
+    public DuplicateProfessorException(String message) {
+        super(message);
+    }
+}
+
+class InvalidSalaryException extends Exception {
+    public InvalidSalaryException(String message) {
+        super(message);
+    }
+}
+
+class Professor {
+
+    int professorId;
+    String professorName;
+    String department;
+    String email;
+    double salary;
+
+    Professor(int professorId, String professorName,
+              String department, String email,
+              double salary) {
+
+        this.professorId = professorId;
+        this.professorName = professorName;
+        this.department = department;
+        this.email = email;
+        this.salary = salary;
+    }
+
+    void display() {
+        System.out.println("Professor ID: " + professorId);
+        System.out.println("Professor Name: " + professorName);
+        System.out.println("Department: " + department);
+        System.out.println("Email: " + email);
+        System.out.println("Salary: " + salary);
+    }
+}
+
+public class ProfessorManagementSystem {
+
+    // Map<K,V> K = Key, V = Value
+    static HashMap<Integer, Professor> professors =
+            new HashMap<>();
+
+    static Scanner sc = new Scanner(System.in);
+
+    // Add Professor
+    static void addProfessor()
+            throws DuplicateProfessorException, InvalidSalaryException {
+
+        System.out.print("Enter Professor ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+        if (professors.containsKey(id)) {
+            throw new DuplicateProfessorException(
+                    "Professor ID already exists!");
+        }
+        System.out.print("Enter Professor Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Department: ");
+        String department = sc.nextLine();
+
+        System.out.print("Enter Email: ");
+        String email = sc.nextLine();
+
+        System.out.print("Enter Salary: ");
+        double salary = sc.nextDouble();
+        if (salary <= 0) {
+            throw new InvalidSalaryException(
+                    "Salary must be greater than zero!");
+        }
+
+        Professor p = new Professor(
+                id, name, department, email, salary);
+        professors.put(id, p);
+        System.out.println("Professor added successfully!");
+    }
+
+    // Display All Professors
+    static void displayProfessors() {
+
+        if (professors.isEmpty()) {
+            System.out.println("No professors available!");
+            return;
+        }
+        for (Map.Entry<Integer, Professor> entry :
+                professors.entrySet()) {
+            entry.getValue().display();
+        }
+    }
+
+    // Search Professor
+    static void searchProfessor()
+            throws ProfessorNotFoundException {
+
+        System.out.print("Enter Professor ID: ");
+        int id = sc.nextInt();
+
+        if (!professors.containsKey(id)) {
+            throw new ProfessorNotFoundException(
+                    "Professor not found!");
+        }
+
+        professors.get(id).display();
+    }
+
+    // Update Professor
+    static void updateProfessor()
+            throws ProfessorNotFoundException, InvalidSalaryException {
+
+        System.out.print("Enter Professor ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (!professors.containsKey(id)) {
+            throw new ProfessorNotFoundException(
+                    "Professor not found!");
+        }
+
+        Professor p = professors.get(id);
+
+        System.out.print("Enter New Professor Name: ");
+        p.professorName = sc.nextLine();
+
+        System.out.print("Enter New Department: ");
+        p.department = sc.nextLine();
+
+        System.out.print("Enter New Email: ");
+        p.email = sc.nextLine();
+
+        System.out.print("Enter New Salary: ");
+        double salary = sc.nextDouble();
+
+        if (salary <= 0) {
+            throw new InvalidSalaryException(
+                    "Invalid salary!");
+        }
+
+        p.salary = salary;
+
+        System.out.println("Professor updated successfully!");
+    }
+
+    // Delete Professor
+    static void deleteProfessor()
+            throws ProfessorNotFoundException {
+
+        System.out.print("Enter Professor ID: ");
+        int id = sc.nextInt();
+
+        if (!professors.containsKey(id)) {
+            throw new ProfessorNotFoundException(
+                    "Professor not found!");
+        }
+
+        professors.remove(id);
+
+        System.out.println("Professor deleted successfully!");
+    }
+
+    // Search by Department
+    static void searchByDepartment() {
+
+        sc.nextLine();
+        System.out.print("Enter Department: ");
+        String department = sc.nextLine();
+
+        boolean found = false;
+        for (Professor p : professors.values()) {
+            if (p.department.equalsIgnoreCase(department)) {
+                p.display();
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println(
+                    "No professors found in this department!");
+        }
+    }
+
+    public static void main(String[] args) {
+        int ch = 0;
+        do {
+            try {
+                System.out.println("\n===== PROFESSOR MANAGEMENT SYSTEM =====");
+                System.out.println("1. Add Professor");
+                System.out.println("2. Display All Professors");
+                System.out.println("3. Search Professor");
+                System.out.println("4. Update Professor");
+                System.out.println("5. Delete Professor");
+                System.out.println("6. Search By Department");
+                System.out.println("7. Exit");
+
+                System.out.print("Enter Choice: ");
+                ch = sc.nextInt();
+                switch (ch) {
+                    case 1:
+                        addProfessor();
+                        break;
+                    case 2:
+                        displayProfessors();
+                        break;
+                    case 3:
+                        searchProfessor();
+                        break;
+                    case 4:
+                        updateProfessor();
+                        break;
+                    case 5:
+                        deleteProfessor();
+                        break;
+                    case 6:
+                        searchByDepartment();
+                        break;
+                    case 7:
+                        System.out.println("Thank you!");
+                        break;
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+
+            } catch (ProfessorNotFoundException |
+                     DuplicateProfessorException |
+                     InvalidSalaryException e) {
+                System.out.println("Error: " + e.getMessage());
+
+            } catch (InputMismatchException e) {
+                System.out.println("Please enter valid input!");
+                sc.nextLine();
+
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+                sc.nextLine();
+            }
+        } while (ch != 7);
+    }
+}
